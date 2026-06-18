@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CorpID - Corporate Social Network</title>
+    <style>
+        :root {
+            --primary-color: #1877f2;
+            --success-color: #42b72a;
+            --warning-color: #f7b924;
+            --danger-color: #f02849;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #1c1e21;
+            --text-sub: #65676b;
+            --border-color: #ccd0d5;
+        }
+
+        body { font-family: 'Segoe UI', SegoeUI, Roboto, Helvetica, Arial, sans-serif; background: var(--bg-color); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-main); }
+        .container { background: var(--card-bg); padding: 35px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); width: 100%; max-width: 450px; text-align: center; border: 1px solid var(--border-color); }
+        .dashboard-container { background: var(--card-bg); padding: 35px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); width: 100%; max-width: 950px; display: none; border: 1px solid var(--border-color); }
+        
+        h2, h3, h4 { margin-top: 0; color: #050505; }
+        input, textarea, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 14px; background: #f5f6f7; transition: all 0.2s ease; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-color); background: #fff; outline: none; box-shadow: 0 0 0 2px rgba(24,119,242,0.2); }
+        
+        button { width: 100%; padding: 12px; background: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; transition: background 0.2s; }
+        button:hover { filter: brightness(0.95); }
+        .btn-success { background: var(--success-color); }
+        .btn-danger { background: var(--danger-color); }
+        
+        .toggle-link { color: var(--primary-color); cursor: pointer; margin-top: 15px; display: inline-block; font-size: 14px; font-weight: 600; }
+        .toggle-link:hover { text-decoration: underline; }
+        
+        .message { margin-top: 15px; font-weight: bold; padding: 12px; border-radius: 8px; display: none; font-size: 14px; }
+        .success { background: #e7f3ff; color: var(--primary-color); }
+        .error { background: #ffebe9; color: var(--danger-color); }
+        
+        .badge { background: #e4e6eb; color: #050505; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; display: inline-block; }
+        .status-badge { background: #e7f3ff; color: var(--primary-color); padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; display: inline-block; }
+        
+        .grid { display: grid; grid-template-columns: 1fr; gap: 25px; text-align: left; margin-top: 25px; }
+        @media(min-width: 768px) { .grid { grid-template-columns: 1fr 1fr; } }
+        
+        .section { background: #ffffff; padding: 25px; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .report-card { background: #f8f9fa; border-left: 5px solid var(--primary-color); padding: 15px; margin: 15px 0; border-radius: 6px; border: 1px solid #e4e6eb; border-left-width: 5px; }
+        
+        .stars { color: #ffb100; font-size: 16px; font-weight: bold; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <!-- AUTHENTICATION -->
+    <div class="container" id="auth-box">
+        <!-- SIGNUP -->
+        <div id="signup-area" style="display: none;">
+            <h2 style="font-size: 28px; color: var(--primary-color); margin-bottom: 5px;">CorpID Network</h2>
+            <p style="color: var(--text-sub); font-size: 15px; margin-bottom: 20px;">Connect to the future of verified talent.</p>
+            <select id="reg-role">
+                <option value="employee">I am an Employee / Candidate</option>
+                <option value="company">I am a Recruiter / Company Manager</option>
+            </select>
+            <input type="text" id="reg-name" placeholder="Full Name or Company Name">
+            <input type="email" id="reg-email" placeholder="Email Address">
+            <input type="password" id="reg-password" placeholder="Password">
+            <button class="btn-success" onclick="handleRegister()">Create Account</button>
+            <span class="toggle-link" onclick="toggleForm(false)">Already have an account? Log In</span>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="login-area">
+            <h2 style="font-size: 28px; color: var(--primary-color); margin-bottom: 5px;">CorpID Login🔑</h2>
+            <p style="color: var(--text-sub); font-size: 15px; margin-bottom: 20px;">Sign in to manage trust and profiles.</p>
+            <input type="email" id="login-email" placeholder="Email Address">
+            <input type="password" id="login-password" placeholder="Password">
+            <button onclick="handleLogin()">Log In</button>
+            <span class="toggle-link" onclick="toggleForm(true)">New to CorpID? Create an account</span>
+        </div>
+        <div id="msg-box" class="message"></div>
+    </div>
+
+    <!-- MAIN CORPORATE SOCIAL DASHBOARD -->
+    <div class="dashboard-container" id="dashboard-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e4e6eb; padding-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <h1 style="color: var(--primary-color); margin: 0; font-size: 28px; letter-spacing: -0.5px;">CorpID Social Network 🌐</h1>
+                <p id="network-role-badge" style="margin: 5px 0 0 0; font-weight: bold; color: var(--text-sub); font-size: 14px;"></p>
+            </div>
+            <button class="btn-danger" style="width: auto; padding: 10px 24px; margin: 0;" onclick="handleLogout()">Log Out</button>
+        </div>
+
+        <div style="margin-top: 20px; text-align: left; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <h3 id="welcome-user" style="margin: 0; font-size: 22px;">Hello, User!</h3>
+            <div id="user-corpid-badge"></div>
+        </div>
+
+        <!-- DYNAMIC PORTAL GRID -->
+        <div class="grid">
+            <!-- EMPLOYEE PORTAL -->
+            <div id="employee-portal-view" style="display: none;">
+                <div class="section" style="border-top: 4px solid var(--success-color);">
+                    <h3 style="color: var(--success-color);">Manage Your Profile & Work Status 📝</h3>
+                    
+                    <label style="font-weight: bold; font-size: 13px; color: #333;">Current Professional Status:</label>
+                    <select id="prof-status">
+                        <option value="Looking for Job">Looking for Job 🔍</option>
+                        <option value="Working">Currently Working 💼</option>
+                        <option value="Intern">Doing an Internship 🎓</option>
+                    </select>
+
+                    <input type="text" id="prof-phone" placeholder="Phone Number">
+                    <input type="text" id="prof-dept" placeholder="Department (e.g., Development, QA)">
+                    <input type="text" id="prof-desg" placeholder="Designation (e.g., BCA Trainee, SDE-1)">
+                    <input type="text" id="prof-resume" placeholder="Resume URL (Google Drive Link)">
+                    <textarea id="prof-achieve" placeholder="Your Projects, NSS Achievements, Certifications..." rows="4"></textarea>
+                    <button class="btn-success" onclick="updateProfile()">Save Corporate Profile</button>
+                </div>
+            </div>
+
+            <!-- RECRUITER PORTAL -->
+            <div id="recruiter-portal-view" style="display: none; grid-column: span 2;">
+                <div class="grid" style="margin-top: 0;">
+                    <div class="section" style="border-top: 4px solid var(--primary-color);">
+                        <h3 style="color: var(--primary-color);">Recruiter Background Check Engine 🔍</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="search-corpid" placeholder="Enter Candidate CorpID" style="margin:0;">
+                            <button style="width: auto; margin:0; padding: 0 25px;" onclick="searchEmployee()">Search</button>
+                        </div>
+                    </div>
+
+                    <div class="section" style="border-top: 4px solid var(--warning-color);">
+                        <h3 style="color: #c49000;">Post Performance & Behaviour Report 📑</h3>
+                        <input type="text" id="rep-corpid" placeholder="Target Employee CorpID">
+                        <input type="text" id="rep-company" placeholder="Your Authorized Company Name">
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-size: 12px; font-weight: bold;">Work Quality:</label>
+                                <select id="rep-work"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; font-weight: bold;">Behaviour:</label>
+                                <select id="rep-behaviour"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                            </div>
+                            <div>
+                                <label style="font-size: 12px; font-weight: bold;">Punctuality:</label>
+                                <select id="rep-punctuality"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+                            </div>
+                        </div>
+                        <textarea id="rep-remarks" placeholder="Add behavioral remarks..." rows="2"></textarea>
+                        <button style="background: var(--warning-color); color: #050505;" onclick="postReport()">Submit Verification Report</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH RESULTS OUTPUT -->
+        <div class="section" id="search-result-section" style="display: none; background: #fff; margin-top: 25px; border-top: 4px solid var(--success-color);">
+            <h3 style="color: var(--success-color); margin-top: 0; font-size: 20px;">Verified Candidate Profile Data:</h3>
+            <div id="search-details-output"></div>
+        </div>
+    </div>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+    const msgBox = document.getElementById('msg-box');
+
+    if (localStorage.getItem('userToken')) {
+        showDashboard();
+    }
+
+    function toggleForm(showSignup) {
+        document.getElementById('signup-area').style.display = showSignup ? 'block' : 'none';
+        document.getElementById('login-area').style.display = showSignup ? 'none' : 'block';
+        msgBox.style.display = 'none';
+    }
+
+    function showMessage(text, isSuccess) {
+        msgBox.innerText = text;
+        msgBox.className = `message ${isSuccess ? 'success' : 'error'}`;
+        msgBox.style.display = 'block';
+    }
+
+    function getStars(rating) {
+        return "⭐".repeat(rating) + "☆".repeat(5 - rating);
+    }
+
+    async function showDashboard() {
+        const role = localStorage.getItem('role');
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('userToken');
+        
+        document.getElementById('auth-box').style.display = 'none';
+        document.getElementById('dashboard-box').style.display = 'block';
+        
+        document.getElementById('welcome-user').innerText = `Welcome back, ${localStorage.getItem('username')}!`;
+        document.getElementById('network-role-badge').innerText = `Account Type: ${role.toUpperCase()}`;
+
+        if (role === 'employee') {
+            document.getElementById('employee-portal-view').style.display = 'block';
+            document.getElementById('recruiter-portal-view').style.display = 'none';
+            document.getElementById('user-corpid-badge').innerHTML = `<span class="badge" style="background:var(--success-color); color:white;">Your Unique CorpID: ${localStorage.getItem('corpId')}</span>`;
+            document.getElementById('employee-portal-view').style.gridColumn = "span 2";
+
+            try {
+                const res = await fetch(`${API_URL}/profile/${userId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const profileData = await res.json();
+                    if(profileData.phone) document.getElementById('prof-phone').value = profileData.phone;
+                    if(profileData.department) document.getElementById('prof-dept').value = profileData.department;
+                    if(profileData.designation) document.getElementById('prof-desg').value = profileData.designation;
+                    if(profileData.resume_url) document.getElementById('prof-resume').value = profileData.resume_url;
+                    if(profileData.achievements) document.getElementById('prof-achieve').value = profileData.achievements;
+                    if(profileData.current_status) document.getElementById('prof-status').value = profileData.current_status;
+                }
+            } catch (err) { console.error("Auto-load failed", err); }
+
+        } else if (role === 'company') {
+            document.getElementById('employee-portal-view').style.display = 'none';
+            document.getElementById('recruiter-portal-view').style.display = 'block';
+            document.getElementById('user-corpid-badge').innerHTML = `<span class="badge" style="background:var(--primary-color); color:white;">Company Network Node Active</span>`;
+        }
+    }
+
+    async function handleRegister() {
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const password = document.getElementById('reg-password').value;
+        const role = document.getElementById('reg-role').value;
+
+        try {
+            const res = await fetch(`${API_URL}/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, password, role })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                let extraMsg = role === 'employee' ? `\nGenerated ID: ${data.corpId}` : '';
+                showMessage(`Account Created Successfully as ${role.toUpperCase()}!${extraMsg} 🎉`, true);
+                setTimeout(() => toggleForm(false), 4000);
+            } else { showMessage(data.error, false); }
+        } catch (err) { showMessage("Server connection failed!", false); }
+    }
+
+    async function handleLogin() {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        try {
+            const res = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                localStorage.setItem('userToken', data.token);
+                localStorage.setItem('userId', data.user.id);
+                localStorage.setItem('username', data.user.name);
+                localStorage.setItem('corpId', data.user.corp_id);
+                localStorage.setItem('role', data.user.role);
+                showDashboard();
+            } else { showMessage(data.error, false); }
+        } catch (err) { showMessage("Login connection failed!", false); }
+    }
+
+    async function updateProfile() {
+        const userId = localStorage.getItem('userId');
+        const token = localStorage.getItem('userToken');
+        const phone = document.getElementById('prof-phone').value;
+        const department = document.getElementById('prof-dept').value;
+        const designation = document.getElementById('prof-desg').value;
+        const resume_url = document.getElementById('prof-resume').value;
+        const achievements = document.getElementById('prof-achieve').value;
+        const current_status = document.getElementById('prof-status').value;
+
+        const res = await fetch(`${API_URL}/profile/update`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ userId, phone, department, designation, resume_url, achievements, current_status })
+        });
+        const data = await res.json();
+        alert(data.message || data.error);
+    }
+
+    async function postReport() {
+        const token = localStorage.getItem('userToken');
+        const corp_id = document.getElementById('rep-corpid').value;
+        const company_name = document.getElementById('rep-company').value;
+        const work_rating = document.getElementById('rep-work').value;
+        const behaviour_rating = document.getElementById('rep-behaviour').value;
+        const punctuality_rating = document.getElementById('rep-punctuality').value;
+        const remarks = document.getElementById('rep-remarks').value;
+
+        const res = await fetch(`${API_URL}/report/add`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ corp_id, company_name, work_rating, behaviour_rating, punctuality_rating, remarks })
+        });
+        const data = await res.json();
+        alert(data.message || data.error);
+    }
+
+    async function searchEmployee() {
+        const id = document.getElementById('search-corpid').value;
+        const token = localStorage.getItem('userToken');
+        const output = document.getElementById('search-details-output');
+        const section = document.getElementById('search-result-section');
+
+        try {
+            const res = await fetch(`${API_URL}/employee/${id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            if (!res.ok) { alert(data.error); return; }
+
+            section.style.display = 'block';
+            let reportsHtml = '';
+            
+            if (data.progressReports.length === 0) {
+                reportsHtml = '<p style="color:var(--danger-color); font-weight:bold; margin-top:10px;">⚠️ No verified progress reports posted by previous companies yet.</p>';
+            } else {
+                data.progressReports.forEach(r => {
+                    reportsHtml += `
+                        <div class="report-card">
+                            <strong style="font-size:16px; color:#050505;">🏢 Company Name: ${r.company_name}</strong><br><br>
+                            <span class="stars">Work Quality:</span> ${getStars(r.work_quality_rating)}<br>
+                            <span class="stars">Behaviour:</span> ${getStars(r.behaviour_rating)}<br>
+                            <span class="stars">Punctuality:</span> ${getStars(r.punctuality_rating)}<br><br>
+                            <div style="background:#fff; padding:10px; border-radius:6px; border:1px solid #e4e6eb;">
+                                💬 <strong style="color:var(--text-sub);">Manager Remarks:</strong> <em>"${r.manager_remarks}"</em>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            output.innerHTML = `
+                <div style="font-size: 15px; line-height: 1.6;">
+                    <p><strong>👤 Candidate Name:</strong> ${data.employee.name}</p>
+                    <p><strong>📧 Contact Email:</strong> ${data.employee.email}</p>
+                    <p><strong>💼 Professional Status:</strong> <span class="status-badge">${data.profile.current_status}</span></p>
+                    <p><strong>🏢 Last/Current Role:</strong> ${data.profile.designation || 'N/A'} in ${data.profile.department || 'N/A'}</p>
+                    <p><strong>🔗 Verified Resume Link:</strong> <a href="${data.profile.resume_url || '#'}" target="_blank" style="color:var(--primary-color); font-weight:600;">${data.profile.resume_url || 'No attachment shared'}</a></p>
+                    <p><strong>🏆 Achievements:</strong> ${data.profile.achievements || 'N/A'}</p>
+                    <h4 style="margin-top:25px; margin-bottom:5px; color:var(--primary-color); font-size:18px;">Verified Trust & Performance History Card:</h4>
+                    ${reportsHtml}
+                </div>
+            `;
+        } catch(err) { alert("Search engine failed."); }
+    }
+
+    function handleLogout() {
+        localStorage.clear();
+        window.location.reload();
+    }
+</script>
+</body>
+</html>
